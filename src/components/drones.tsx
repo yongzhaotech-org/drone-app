@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { Map, setWorkerUrl } from "maplibre-gl";
+import { Map, NavigationControl, setWorkerUrl } from "maplibre-gl";
 import workerUrl from "maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url";
 import { MapLibreOverlay } from "@deck.gl/maplibre";
 import { PolygonLayer, ScatterplotLayer } from "@deck.gl/layers";
@@ -110,6 +110,7 @@ const Drones = () => {
 
     const deckOverlay = new MapLibreOverlay({ layers: [geofenceLayer] });
     map.addControl(deckOverlay);
+    map.addControl(new NavigationControl());
 
     // Real WebSocket stream
     const ws = new WebSocket(wsHost);
