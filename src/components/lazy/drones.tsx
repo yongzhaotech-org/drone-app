@@ -172,24 +172,25 @@ const Drones = () => {
   }, []);
 
   return (
-    <div style={{ position: "relative", width: "100vw", height: "100vh" }}>
+    <div style={{ position: "relative", width: "100%", height: "80vh", minHeight: 600 }}>
       <div ref={mapContainerRef} style={{ width: "100%", height: "100%" }} />
 
       <div
         style={{
           position: "absolute",
-          top: 16,
-          left: 16,
-          padding: 16,
+          fontSize: 12,
+          minWidth: 200,
+          top: 6,
+          left: 6,
+          padding: 6,
           background: "rgba(15, 23, 42, 0.92)",
           color: "#f8fafc",
           borderRadius: 8,
           fontFamily: "monospace",
-          minWidth: 260,
           border: "1px solid rgba(148, 163, 184, 0.25)",
         }}
       >
-        <h3 style={{ margin: "0 0 10px 0" }}>TORONTO SECTOR // WSS</h3>
+        <h4 style={{ margin: "0 0 6px 0" }}>TORONTO SECTOR // WSS</h4>
         <div>
           LINK:{" "}
           <span
@@ -213,8 +214,8 @@ const Drones = () => {
         {hudSummary.leadTrack && (
           <div
             style={{
-              marginTop: 10,
-              paddingTop: 10,
+              marginTop: 5,
+              paddingTop: 5,
               borderTop: "1px solid rgba(148, 163, 184, 0.2)",
               fontSize: 12,
             }}
@@ -231,9 +232,9 @@ const Drones = () => {
         <button
           onClick={handleToggleDegraded}
           style={{
-            marginTop: 14,
+            marginTop: 6,
             width: "100%",
-            padding: "10px 12px",
+            padding: "5px",
             background: simulateDegraded ? "#dc2626" : "#2563eb",
             color: "#fff",
             border: "none",

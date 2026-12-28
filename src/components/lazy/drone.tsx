@@ -129,17 +129,17 @@ const Drone = () => {
       <div
         style={{
           position: "absolute",
-          top: 16,
-          left: 16,
-          padding: 16,
+          fontSize: 12,
+          top: 6,
+          left: 6,
+          padding: 6,
           background: "rgba(15, 23, 42, 0.9)",
           color: "#f8fafc",
           borderRadius: 8,
           fontFamily: "monospace",
-          minWidth: 240,
         }}
       >
-        <h3 style={{ margin: "0 0 8px 0" }}>TRACK: {hudData.id}</h3>
+        <h4 style={{ margin: "0 0 5px 0" }}>TRACK: {hudData.id}</h4>
         <div>LON: {hudData.lon.toFixed(5)}</div>
         <div>LAT: {hudData.lat.toFixed(5)}</div>
         <div>Returns at latitude 60</div>
