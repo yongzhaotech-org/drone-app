@@ -6,7 +6,6 @@ const Home = () => (
       aircraft positions, flight paths, and communications health together in a
       live operational view.
     </p>
-
     <h2>Live Fleet Map</h2>
     <p>
       Open <strong>Multiple Drones</strong> to view 200 aircraft moving inside a
@@ -15,7 +14,6 @@ const Home = () => (
       panel summarizes the WebSocket connection, total, active and stale tracks,
       frame age, and the lead aircraft's position and altitude.
     </p>
-
     <h2>WebSocket Telemetry</h2>
     <p>
       The fleet simulator streams compact telemetry frames to the map over a
@@ -23,7 +21,6 @@ const Home = () => (
       each frame, while the status panel refreshes twice per second so you can
       see connection health and how recently the last frame arrived.
     </p>
-
     <h2>Communications Resilience</h2>
     <p>
       Use <strong>SIMULATE 15% PACKET LOSS</strong> to mark roughly one in seven
@@ -32,7 +29,6 @@ const Home = () => (
       return the fleet to normal. The <strong>Single Drone</strong> view offers
       a separate locally simulated track for a closer look at one aircraft.
     </p>
-
     <p>
       Select <strong>Multiple Drones</strong> from the navigation to explore the
       fleet view.

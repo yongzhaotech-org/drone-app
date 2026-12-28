@@ -8,4 +8,8 @@ export default defineConfig({
     apply: 'serve',
   },
   plugins: [react()],
+  build: {
+    // MapLibre GL JS is ~2.1 MB minified (~600 kB gzipped) as a single WebGL engine chunk
+    chunkSizeWarningLimit: 2500,
+  },
 })
