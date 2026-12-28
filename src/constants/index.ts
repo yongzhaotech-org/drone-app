@@ -34,8 +34,9 @@ export const routes: RouteProps[] = [
 
 export const hostShell = "https://host.laoye-frontend.ca";
 
+export const wsHost = "wss://auth.laoye-frontend.ca/ws";
+
 export const OIDC: Record<string, string> = {
-    WS: "ws://localhost:88/ws",
     AUTHORITY: "https://auth.laoye-frontend.ca",
     SCOPE: "openid profile email api.read access_level",
     CLIENT_ID: "drones-app",

@@ -1,9 +1,10 @@
-import { useEffect, useRef, useState } from 'react';
-import { Map, setWorkerUrl } from 'maplibre-gl';
-import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url';
-import { MapLibreOverlay } from '@deck.gl/maplibre';
-import { PolygonLayer, ScatterplotLayer } from '@deck.gl/layers';
-import 'maplibre-gl/dist/maplibre-gl.css';
+import { useEffect, useRef, useState } from "react";
+import { Map, setWorkerUrl } from "maplibre-gl";
+import workerUrl from "maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url";
+import { MapLibreOverlay } from "@deck.gl/maplibre";
+import { PolygonLayer, ScatterplotLayer } from "@deck.gl/layers";
+import "maplibre-gl/dist/maplibre-gl.css";
+import { wsHost } from "../constants";
 
 setWorkerUrl(workerUrl);
 
@@ -19,7 +20,7 @@ interface TelemetryPoint {
 }
 
 interface HudSummary {
-  connectionState: 'CONNECTING' | 'CONNECTED' | 'DISCONNECTED';
+  connectionState: "CONNECTING" | "CONNECTED" | "DISCONNECTED";
   total: number;
   active: number;
   stale: number;
@@ -27,21 +28,13 @@ interface HudSummary {
   lastFrameAgeMs: number;
 }
 
-const GEOFENCE_FILL: RgbaColor = [
-  59, 130, 246, 30,
-];
+const GEOFENCE_FILL: RgbaColor = [59, 130, 246, 30];
 
-const GEOFENCE_LINE: RgbaColor = [
-  59, 130, 246, 200,
-];
+const GEOFENCE_LINE: RgbaColor = [59, 130, 246, 200];
 
-const DRONE_ACTIVE: RgbaColor = [
-  239, 68, 68, 255,
-];
+const DRONE_ACTIVE: RgbaColor = [239, 68, 68, 255];
 
-const DRONE_STALE: RgbaColor = [
-  148, 163, 184, 200,
-];
+const DRONE_STALE: RgbaColor = [148, 163, 184, 200];
 
 const BOUNDS = {
   minLon: -79.65,
@@ -59,23 +52,19 @@ const GEOFENCE_POLYGON = [
   ],
 ];
 
-// Point this to your Nginx WSS endpoint (e.g., 'wss://auth.laoye-frontend.ca/ws')
-const WS_URL = 'wss://auth.laoye-frontend.ca/ws';
-// const WS_URL = 'ws://localhost:88/ws';
-
-export default function App() {
+const Drones = () => {
   const mapContainerRef = useRef<HTMLDivElement>(null);
   const wsRef = useRef<WebSocket | null>(null);
 
   // Fast storage updated directly by ws.onmessage (zero React re-renders)
   const fleetRef = useRef<TelemetryPoint[]>([]);
   const lastFrameAtRef = useRef<number>(0);
-  const connStateRef = useRef<HudSummary['connectionState']>('CONNECTING');
+  const connStateRef = useRef<HudSummary["connectionState"]>("CONNECTING");
   const statusVersionRef = useRef<number>(0);
 
   // Slow UI state synced at 2Hz for the React HUD
   const [hudSummary, setHudSummary] = useState<HudSummary>({
-    connectionState: 'CONNECTING',
+    connectionState: "CONNECTING",
     total: 0,
     active: 0,
     stale: 0,
@@ -91,7 +80,7 @@ export default function App() {
 
     if (wsRef.current?.readyState === WebSocket.OPEN) {
       wsRef.current.send(
-        JSON.stringify({ type: 'SET_DEGRADED', value: nextDegraded })
+        JSON.stringify({ type: "SET_DEGRADED", value: nextDegraded }),
       );
     }
   };
@@ -101,7 +90,7 @@ export default function App() {
 
     const map = new Map({
       container: mapContainerRef.current,
-      style: 'https://maplibre.org',
+      style: "https://maplibre.org",
       center: [-79.4, 43.7],
       zoom: 9.5,
       pitch: 55,
@@ -109,7 +98,7 @@ export default function App() {
     });
 
     const geofenceLayer = new PolygonLayer({
-      id: 'toronto-geofence',
+      id: "toronto-geofence",
       data: GEOFENCE_POLYGON,
       getPolygon: (d) => d,
       getFillColor: GEOFENCE_FILL,
@@ -122,21 +111,21 @@ export default function App() {
     const deckOverlay = new MapLibreOverlay({ layers: [geofenceLayer] });
     map.addControl(deckOverlay);
 
-    // Real WebSocket stream replacing setInterval
-    const ws = new WebSocket(WS_URL);
+    // Real WebSocket stream
+    const ws = new WebSocket(wsHost);
     wsRef.current = ws;
 
     ws.onopen = () => {
-      connStateRef.current = 'CONNECTED';
+      connStateRef.current = "CONNECTED";
     };
 
     ws.onclose = () => {
-      connStateRef.current = 'DISCONNECTED';
+      connStateRef.current = "DISCONNECTED";
     };
 
     ws.onmessage = (event) => {
       const msg = JSON.parse(event.data);
-      if (msg.type !== 'TELEMETRY_FRAME') return;
+      if (msg.type !== "TELEMETRY_FRAME") return;
 
       lastFrameAtRef.current = Date.now();
 
@@ -148,7 +137,7 @@ export default function App() {
             staleChanged = true;
           }
           return { id, lon, lat, alt, isStale };
-        }
+        },
       );
 
       if (staleChanged) {
@@ -162,7 +151,7 @@ export default function App() {
         layers: [
           geofenceLayer,
           new ScatterplotLayer<TelemetryPoint>({
-            id: 'uav-fleet-layer',
+            id: "uav-fleet-layer",
             data: incoming,
             getPosition: (d) => [d.lon, d.lat, d.alt],
             getFillColor: (d) => (d.isStale ? DRONE_STALE : DRONE_ACTIVE),
@@ -202,40 +191,40 @@ export default function App() {
   }, []);
 
   return (
-    <div style={{ position: 'relative', width: '100vw', height: '100vh' }}>
-      <div ref={mapContainerRef} style={{ width: '100%', height: '100%' }} />
+    <div style={{ position: "relative", width: "100vw", height: "100vh" }}>
+      <div ref={mapContainerRef} style={{ width: "100%", height: "100%" }} />
 
       <div
         style={{
-          position: 'absolute',
+          position: "absolute",
           top: 16,
           left: 16,
           padding: 16,
-          background: 'rgba(15, 23, 42, 0.92)',
-          color: '#f8fafc',
+          background: "rgba(15, 23, 42, 0.92)",
+          color: "#f8fafc",
           borderRadius: 8,
-          fontFamily: 'monospace',
+          fontFamily: "monospace",
           minWidth: 260,
-          border: '1px solid rgba(148, 163, 184, 0.25)',
+          border: "1px solid rgba(148, 163, 184, 0.25)",
         }}
       >
-        <h3 style={{ margin: '0 0 10px 0' }}>TORONTO SECTOR // WSS</h3>
+        <h3 style={{ margin: "0 0 10px 0" }}>TORONTO SECTOR // WSS</h3>
         <div>
-          LINK:{' '}
+          LINK:{" "}
           <span
             style={{
               color:
-                hudSummary.connectionState === 'CONNECTED'
-                  ? '#4ade80'
-                  : '#f87171',
+                hudSummary.connectionState === "CONNECTED"
+                  ? "#4ade80"
+                  : "#f87171",
             }}
           >
             {hudSummary.connectionState}
           </span>
         </div>
         <div>TOTAL TRACKS: {hudSummary.total}</div>
-        <div style={{ color: '#4ade80' }}>ACTIVE: {hudSummary.active}</div>
-        <div style={{ color: hudSummary.stale > 0 ? '#f87171' : '#94a3b8' }}>
+        <div style={{ color: "#4ade80" }}>ACTIVE: {hudSummary.active}</div>
+        <div style={{ color: hudSummary.stale > 0 ? "#f87171" : "#94a3b8" }}>
           STALE COMMS: {hudSummary.stale}
         </div>
         <div>FRAME AGE: {hudSummary.lastFrameAgeMs}ms</div>
@@ -245,13 +234,13 @@ export default function App() {
             style={{
               marginTop: 10,
               paddingTop: 10,
-              borderTop: '1px solid rgba(148, 163, 184, 0.2)',
+              borderTop: "1px solid rgba(148, 163, 184, 0.2)",
               fontSize: 12,
             }}
           >
             <div>LEAD: {hudSummary.leadTrack.id}</div>
             <div>
-              POS: {hudSummary.leadTrack.lat.toFixed(4)},{' '}
+              POS: {hudSummary.leadTrack.lat.toFixed(4)},{" "}
               {hudSummary.leadTrack.lon.toFixed(4)}
             </div>
             <div>ALT: {hudSummary.leadTrack.alt}m</div>
@@ -262,20 +251,22 @@ export default function App() {
           onClick={handleToggleDegraded}
           style={{
             marginTop: 14,
-            width: '100%',
-            padding: '10px 12px',
-            background: simulateDegraded ? '#dc2626' : '#2563eb',
-            color: '#fff',
-            border: 'none',
+            width: "100%",
+            padding: "10px 12px",
+            background: simulateDegraded ? "#dc2626" : "#2563eb",
+            color: "#fff",
+            border: "none",
             borderRadius: 6,
-            fontFamily: 'monospace',
-            fontWeight: 'bold',
-            cursor: 'pointer',
+            fontFamily: "monospace",
+            fontWeight: "bold",
+            cursor: "pointer",
           }}
         >
-          {simulateDegraded ? 'RESTORE ALL COMMS' : 'SIMULATE 15% PACKET LOSS'}
+          {simulateDegraded ? "RESTORE ALL COMMS" : "SIMULATE 15% PACKET LOSS"}
         </button>
       </div>
     </div>
   );
-}
+};
+
+export default Drones;
