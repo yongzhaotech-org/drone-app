@@ -75,7 +75,7 @@ const Drones = () => {
       container: mapContainerRef.current,
       style: "https://demotiles.maplibre.org/style.json",
       center: [-79.4, 43.7],
-      zoom: 9.5,
+      zoom: 8.5,
       pitch: 55,
       bearing: -15,
     });
@@ -167,9 +167,9 @@ const Drones = () => {
             data: trails,
             getPath: (d) => d.path,
             getColor: (d) => (d.isStale ? TRAIL_STALE : TRAIL_ACTIVE),
-            getWidth: 1,
+            getWidth: 2,
             widthUnits: "pixels",
-            widthMinPixels: 1,
+            widthMinPixels: 2,
             capRounded: true,
             jointRounded: true,
             updateTriggers: {
@@ -228,7 +228,7 @@ const Drones = () => {
       style={{
         position: "relative",
         width: "100%",
-        height: "80vh",
+        height: "85vh",
         minHeight: 600,
       }}
     >
@@ -259,7 +259,7 @@ const Drones = () => {
           }}
           onClick={() => setExpanded(!expanded)}
         >
-          <h4 style={{ margin: "0px" }}>TORONTO SECTOR // WSS</h4>
+          <h4 style={{ margin: "0px" }}>GTA FLEET // WSS</h4>
           {expanded ? "▼" : "▶"}
         </div>
         {expanded && (

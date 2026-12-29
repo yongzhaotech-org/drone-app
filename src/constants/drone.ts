@@ -21,10 +21,10 @@ export const DRONE_ACTIVE: RgbaColor = [239, 68, 68, 255];
 export const DRONE_STALE: RgbaColor = [148, 163, 184, 200];
 
 export const BOUNDS = {
-  minLon: -79.65,
-  maxLon: -79.15,
-  minLat: 43.55,
-  maxLat: 43.85,
+  minLon: -80.16,
+  maxLon: -78.32,
+  minLat: 43.29,
+  maxLat: 44.52,
 };
 
 export const GEOFENCE_POLYGON = [
@@ -36,6 +36,6 @@ export const GEOFENCE_POLYGON = [
   ],
 ];
 
-export const MAX_TRAIL_POINTS = 60; // ~3 seconds of history at 20Hz so trails extend past the tail
-export const TRAIL_ACTIVE: RgbaColor = [245, 158, 11, 220];
+export const MAX_TRAIL_POINTS = 75; // ~4 seconds of history at 20Hz so trails extend past the tail
+export const TRAIL_ACTIVE: RgbaColor = [59, 130, 246, 200];
 export const TRAIL_STALE: RgbaColor = [100, 116, 139, 140];
