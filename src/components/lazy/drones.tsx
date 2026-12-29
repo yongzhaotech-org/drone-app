@@ -407,7 +407,6 @@ const Drones = () => {
               onClick={handleToggleDegraded}
               style={{
                 marginTop: 6,
-                width: "100%",
                 padding: "5px",
                 background: simulateDegraded ? "#dc2626" : "#2563eb",
                 color: "#fff",
