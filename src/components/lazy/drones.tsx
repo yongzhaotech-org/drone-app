@@ -272,7 +272,7 @@ const Drones = () => {
         style={{
           position: "absolute",
           fontSize: 12,
-          minWidth: 200,
+          maxWidth: 220,
           top: 6,
           left: 6,
           padding: 6,
