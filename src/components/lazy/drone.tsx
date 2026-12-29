@@ -37,7 +37,9 @@ const Drone = () => {
   const wsRef = useRef<WebSocket | null>(null);
   const liveTrackRef = useRef<TelemetryPoint>({ ...INITIAL_TRACK });
 
-  const [hudData, setHudData] = useState<TelemetryPoint>(INITIAL_TRACK);
+  const [hudData, setHudData] = useState<TelemetryPoint & { towards?: string }>(
+    INITIAL_TRACK,
+  );
   const [isStale, setIsStale] = useState(false);
 
   useEffect(() => {
@@ -100,7 +102,7 @@ const Drone = () => {
             getPosition: (d) => [d.lon, d.lat, d.alt],
             getColor: () => DRONE_ACTIVE,
             getAngle: (d) => -d.heading,
-            getSize: 26,
+            getSize: 104,
             sizeUnits: "pixels",
             billboard: false,
           }),
@@ -111,7 +113,15 @@ const Drone = () => {
     // Throttled React HUD loop (2Hz)
     const hudInterval = setInterval(() => {
       const latest = liveTrackRef.current;
-      setHudData({ ...latest });
+      setHudData((prev) => ({
+        ...prev,
+        ...latest,
+        towards:
+          prev.lat < latest.lat
+            ? "Drone is currently flying from Toronto towards Greenland"
+            : "Drone is currently flying back to Toronto from Greenland",
+      }));
+      // setHudData({ ...latest, towards }); // This line is redundant and can be removed
       setIsStale(Date.now() - latest.lastSeen > 2000);
     }, 500);
 
@@ -130,6 +140,7 @@ const Drone = () => {
         style={{
           position: "absolute",
           fontSize: 12,
+          maxWidth: 200,
           top: 6,
           left: 6,
           padding: 6,
@@ -137,12 +148,15 @@ const Drone = () => {
           color: "#f8fafc",
           borderRadius: 8,
           fontFamily: "monospace",
+          textAlign: "left",
         }}
       >
         <h4 style={{ margin: "0 0 5px 0" }}>TRACK: {hudData.id}</h4>
         <div>LON: {hudData.lon.toFixed(5)}</div>
         <div>LAT: {hudData.lat.toFixed(5)}</div>
-        <div>Returns at latitude 60</div>
+        <div style={{ fontStyle: "italic", color: "#4ade80" }}>
+          {hudData.towards} - dragging the map will show it
+        </div>
         <div>ALT: {hudData.alt}m</div>
         <div>HEADING: {hudData.heading ?? 0}°</div>
         <div style={{ marginTop: 8, color: isStale ? "#f87171" : "#4ade80" }}>
