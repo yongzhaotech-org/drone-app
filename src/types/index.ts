@@ -1,15 +1,15 @@
 export type RouteProps = {
-    path: string;
-    component: React.ComponentType<{ isAuthenticated?: boolean }>;
-    isProtected?: boolean;
-    label?: string;
+  path: string;
+  component: React.ComponentType<{ isAuthenticated?: boolean }>;
+  isProtected?: boolean;
+  label?: string;
 };
 
 export type IDPMetadata = {
-    issuer: string;
-    authorization_endpoint: string;
-    token_endpoint: string;
-    jwks_uri: string;
+  issuer: string;
+  authorization_endpoint: string;
+  token_endpoint: string;
+  jwks_uri: string;
 };
 
 export type RgbaColor = [number, number, number, number];
@@ -32,3 +32,13 @@ export interface HudSummary {
   leadTrack: TelemetryPoint | null;
   lastFrameAgeMs: number;
 }
+
+export type Position3D = [number, number, number]; // [lon, lat, alt]
+
+export interface DroneTrail {
+  id: string;
+  path: Position3D[];
+  isStale: boolean;
+}
+
+export type HistoryMap = Map<string, Position3D[]>;

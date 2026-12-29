@@ -35,3 +35,7 @@ export const GEOFENCE_POLYGON = [
     [BOUNDS.minLon, BOUNDS.maxLat],
   ],
 ];
+
+export const MAX_TRAIL_POINTS = 60; // ~3 seconds of history at 20Hz so trails extend past the tail
+export const TRAIL_ACTIVE: RgbaColor = [245, 158, 11, 220];
+export const TRAIL_STALE: RgbaColor = [100, 116, 139, 140];

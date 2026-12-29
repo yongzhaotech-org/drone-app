@@ -1,8 +1,12 @@
 import { useEffect, useRef, useState } from "react";
-import { Map, NavigationControl, setWorkerUrl } from "maplibre-gl";
+import {
+  Map as MapLibreMap,
+  NavigationControl,
+  setWorkerUrl,
+} from "maplibre-gl";
 import workerUrl from "maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url";
 import { MapLibreOverlay } from "@deck.gl/maplibre";
-import { PolygonLayer, IconLayer } from "@deck.gl/layers";
+import { PolygonLayer, IconLayer, PathLayer } from "@deck.gl/layers";
 import "maplibre-gl/dist/maplibre-gl.css";
 import { wsHost } from "../../constants";
 import {
@@ -12,8 +16,17 @@ import {
   DRONE_ACTIVE,
   DRONE_STALE,
   GEOFENCE_POLYGON,
+  MAX_TRAIL_POINTS,
+  TRAIL_ACTIVE,
+  TRAIL_STALE,
 } from "../../constants/drone";
-import type { TrackTuple, TelemetryPoint, HudSummary } from "../../types";
+import type {
+  TrackTuple,
+  TelemetryPoint,
+  HudSummary,
+  HistoryMap,
+  DroneTrail,
+} from "../../types";
 import { createAirplaneAtlas } from "../../utils";
 
 setWorkerUrl(workerUrl);
@@ -27,6 +40,7 @@ const Drones = () => {
 
   // Fast storage updated directly by ws.onmessage (zero React re-renders)
   const fleetRef = useRef<TelemetryPoint[]>([]);
+  const trailHistoryRef = useRef<HistoryMap>(new Map());
   const lastFrameAtRef = useRef<number>(0);
   const connStateRef = useRef<HudSummary["connectionState"]>("CONNECTING");
   const statusVersionRef = useRef<number>(0);
@@ -57,7 +71,7 @@ const Drones = () => {
   useEffect(() => {
     if (!mapContainerRef.current) return;
 
-    const map = new Map({
+    const map = new MapLibreMap({
       container: mapContainerRef.current,
       style: "https://demotiles.maplibre.org/style.json",
       center: [-79.4, 43.7],
@@ -101,17 +115,39 @@ const Drones = () => {
       const msg = messages.find(
         ({ type }) => type === "MULTIPLE_DRONES_TELEMETRY",
       );
-      if (!msg) return;
+      if (!msg || !msg.tracks) return;
 
       lastFrameAtRef.current = Date.now();
 
       let staleChanged = false;
-      const incoming: TelemetryPoint[] = (msg.tracks as TrackTuple[]).map(
+      const trails: DroneTrail[] = [];
+      const historyMap = trailHistoryRef.current;
+
+      const incoming: TelemetryPoint[] = msg.tracks.map(
         ([id, lon, lat, alt, staleFlag, heading], idx) => {
           const isStale = staleFlag === 1;
           if (fleetRef.current[idx]?.isStale !== isStale) {
             staleChanged = true;
           }
+
+          // Append 3D position to this drone's ring buffer
+          let path = historyMap.get(id);
+          if (!path) {
+            path = [];
+            historyMap.set(id, path);
+          }
+
+          // Only push when the drone actually moved (prevents duplicate points when stale)
+          const lastPt = path[path.length - 1];
+          if (!lastPt || lastPt[0] !== lon || lastPt[1] !== lat) {
+            path.push([lon, lat, alt]);
+            if (path.length > MAX_TRAIL_POINTS) {
+              path.shift();
+            }
+          }
+
+          trails.push({ id, path: [...path], isStale });
+
           return { id, lon, lat, alt, isStale, heading };
         },
       );
@@ -126,6 +162,20 @@ const Drones = () => {
       deckOverlay.setProps({
         layers: [
           geofenceLayer,
+          new PathLayer<DroneTrail>({
+            id: "uav-flight-trails",
+            data: trails,
+            getPath: (d) => d.path,
+            getColor: (d) => (d.isStale ? TRAIL_STALE : TRAIL_ACTIVE),
+            getWidth: 1,
+            widthUnits: "pixels",
+            widthMinPixels: 1,
+            capRounded: true,
+            jointRounded: true,
+            updateTriggers: {
+              getColor: [statusVersionRef.current],
+            },
+          }),
           new IconLayer<TelemetryPoint>({
             id: "uav-fleet-layer",
             data: incoming,
