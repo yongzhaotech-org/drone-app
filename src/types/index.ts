@@ -30,6 +30,7 @@ export interface HudSummary {
   active: number;
   stale: number;
   leadTrack: TelemetryPoint | null;
+  selectedTrack?: TelemetryPoint | null;
   lastFrameAgeMs: number;
 }
 

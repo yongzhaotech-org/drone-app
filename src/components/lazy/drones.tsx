@@ -19,6 +19,8 @@ import {
   MAX_TRAIL_POINTS,
   TRAIL_ACTIVE,
   TRAIL_STALE,
+  TRAIL_SELECTED,
+  DRONE_SELECTED,
 } from "../../constants/drone";
 import type {
   TrackTuple,
@@ -44,6 +46,7 @@ const Drones = () => {
   const lastFrameAtRef = useRef<number>(0);
   const connStateRef = useRef<HudSummary["connectionState"]>("CONNECTING");
   const statusVersionRef = useRef<number>(0);
+  const selectedIdRef = useRef<string | null>(null);
 
   // Slow UI state synced at 2Hz for the React HUD
   const [hudSummary, setHudSummary] = useState<HudSummary>({
@@ -158,38 +161,65 @@ const Drones = () => {
 
       fleetRef.current = incoming;
 
+      const currentSelectedId = selectedIdRef.current;
+
       // Push directly to deck.gl GPU overlay without React re-render
       deckOverlay.setProps({
+        getCursor: ({ isHovering }) => (isHovering ? "pointer" : "grab"),
+        onClick: (info) => {
+          // Clicking empty map space clears the selection
+          if (!info.object) {
+            selectedIdRef.current = null;
+          }
+        },
         layers: [
           geofenceLayer,
           new PathLayer<DroneTrail>({
             id: "uav-flight-trails",
             data: trails,
             getPath: (d) => d.path,
-            getColor: (d) => (d.isStale ? TRAIL_STALE : TRAIL_ACTIVE),
-            getWidth: 2,
+            getColor: (d) => {
+              if (d.id === currentSelectedId) return TRAIL_SELECTED;
+              return d.isStale ? TRAIL_STALE : TRAIL_ACTIVE;
+            },
+            getWidth: (d) => (d.id === currentSelectedId ? 4 : 2),
             widthUnits: "pixels",
             widthMinPixels: 2,
             capRounded: true,
             jointRounded: true,
             updateTriggers: {
-              getColor: [statusVersionRef.current],
+              getColor: [statusVersionRef.current, currentSelectedId],
+              getWidth: [currentSelectedId],
             },
           }),
           new IconLayer<TelemetryPoint>({
             id: "uav-fleet-layer",
             data: incoming,
+            pickable: true,
+            autoHighlight: true,
+            highlightColor: DRONE_SELECTED,
+            onClick: (info) => {
+              if (info.object) {
+                selectedIdRef.current = info.object.id;
+                return true; // Stop event propagation so map onClick doesn't immediately clear it
+              }
+              return false;
+            },
             iconAtlas: AIRPLANE_ATLAS,
             iconMapping: ICON_MAPPING,
             getIcon: () => "airplane",
             getPosition: (d) => [d.lon, d.lat, d.alt],
-            getColor: (d) => (d.isStale ? DRONE_STALE : DRONE_ACTIVE),
+            getColor: (d) => {
+              if (d.id === currentSelectedId) return DRONE_SELECTED;
+              return d.isStale ? DRONE_STALE : DRONE_ACTIVE;
+            },
             getAngle: (d) => -d.heading,
-            getSize: 26,
+            getSize: (d) => (d.id === currentSelectedId ? 52 : 26),
             sizeUnits: "pixels",
             billboard: false,
             updateTriggers: {
-              getColor: [statusVersionRef.current],
+              getColor: [statusVersionRef.current, currentSelectedId],
+              getSize: [currentSelectedId],
             },
           }),
         ],
@@ -203,6 +233,9 @@ const Drones = () => {
       for (let i = 0; i < fleet.length; i++) {
         if (fleet[i].isStale) staleCount++;
       }
+      const selected = selectedIdRef.current
+        ? (fleet.find(({ id }) => id === selectedIdRef.current) ?? null)
+        : null;
 
       setHudSummary({
         connectionState: connStateRef.current,
@@ -210,6 +243,7 @@ const Drones = () => {
         active: fleet.length - staleCount,
         stale: staleCount,
         leadTrack: fleet[0] ? { ...fleet[0] } : null,
+        selectedTrack: selected ? { ...selected } : null,
         lastFrameAgeMs:
           lastFrameAtRef.current > 0 ? Date.now() - lastFrameAtRef.current : 0,
       });
@@ -301,6 +335,71 @@ const Drones = () => {
                   {hudSummary.leadTrack.lon.toFixed(4)}
                 </div>
                 <div>ALT: {hudSummary.leadTrack.alt}m</div>
+              </div>
+            )}
+            {hudSummary.selectedTrack ? (
+              <div
+                style={{
+                  marginTop: 6,
+                  padding: 6,
+                  background: "rgba(34, 211, 238, 0.12)",
+                  border: "1px solid rgba(34, 211, 238, 0.45)",
+                  borderRadius: 6,
+                  fontSize: 12,
+                }}
+              >
+                <div
+                  style={{
+                    display: "flex",
+                    justifyContent: "space-between",
+                    alignItems: "center",
+                    color: "#22d3ee",
+                    fontWeight: "bold",
+                  }}
+                >
+                  <span>TARGET: {hudSummary.selectedTrack.id}</span>
+                  <span
+                    style={{ cursor: "pointer", padding: "0 4px" }}
+                    onClick={() => {
+                      selectedIdRef.current = null;
+                    }}
+                  >
+                    ✕
+                  </span>
+                </div>
+                <div>
+                  STATUS:{" "}
+                  <span
+                    style={{
+                      color: hudSummary.selectedTrack.isStale
+                        ? "#f87171"
+                        : "#4ade80",
+                    }}
+                  >
+                    {hudSummary.selectedTrack.isStale
+                      ? "STALE COMMS"
+                      : "ACTIVE"}
+                  </span>
+                </div>
+                <div>
+                  POS: {hudSummary.selectedTrack.lat.toFixed(4)},{" "}
+                  {hudSummary.selectedTrack.lon.toFixed(4)}
+                </div>
+                <div>ALT: {hudSummary.selectedTrack.alt}m</div>
+                <div>
+                  HDG:{" "}
+                  {String(hudSummary.selectedTrack.heading).padStart(3, "0")}°
+                </div>
+              </div>
+            ) : (
+              <div
+                style={{
+                  marginTop: 6,
+                  fontSize: 11,
+                  fontStyle: "italic",
+                }}
+              >
+                Click any drone on map to inspect
               </div>
             )}
 
