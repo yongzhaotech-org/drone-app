@@ -21,6 +21,7 @@ setWorkerUrl(workerUrl);
 const AIRPLANE_ATLAS = createAirplaneAtlas();
 
 const Drones = () => {
+  const [expanded, setExpanded] = useState(true);
   const mapContainerRef = useRef<HTMLDivElement>(null);
   const wsRef = useRef<WebSocket | null>(null);
 
@@ -172,7 +173,15 @@ const Drones = () => {
   }, []);
 
   return (
-    <div style={{ position: "relative", width: "100%", height: "80vh", minHeight: 600 }}>
+    // use inline styles to prevent being affected by micro-frontend host styles
+    <div
+      style={{
+        position: "relative",
+        width: "100%",
+        height: "80vh",
+        minHeight: 600,
+      }}
+    >
       <div ref={mapContainerRef} style={{ width: "100%", height: "100%" }} />
 
       <div
@@ -190,62 +199,82 @@ const Drones = () => {
           border: "1px solid rgba(148, 163, 184, 0.25)",
         }}
       >
-        <h4 style={{ margin: "0 0 6px 0" }}>TORONTO SECTOR // WSS</h4>
-        <div>
-          LINK:{" "}
-          <span
-            style={{
-              color:
-                hudSummary.connectionState === "CONNECTED"
-                  ? "#4ade80"
-                  : "#f87171",
-            }}
-          >
-            {hudSummary.connectionState}
-          </span>
-        </div>
-        <div>TOTAL TRACKS: {hudSummary.total}</div>
-        <div style={{ color: "#4ade80" }}>ACTIVE: {hudSummary.active}</div>
-        <div style={{ color: hudSummary.stale > 0 ? "#f87171" : "#94a3b8" }}>
-          STALE COMMS: {hudSummary.stale}
-        </div>
-        <div>FRAME AGE: {hudSummary.lastFrameAgeMs}ms</div>
-
-        {hudSummary.leadTrack && (
-          <div
-            style={{
-              marginTop: 5,
-              paddingTop: 5,
-              borderTop: "1px solid rgba(148, 163, 184, 0.2)",
-              fontSize: 12,
-            }}
-          >
-            <div>LEAD: {hudSummary.leadTrack.id}</div>
-            <div>
-              POS: {hudSummary.leadTrack.lat.toFixed(4)},{" "}
-              {hudSummary.leadTrack.lon.toFixed(4)}
-            </div>
-            <div>ALT: {hudSummary.leadTrack.alt}m</div>
-          </div>
-        )}
-
-        <button
-          onClick={handleToggleDegraded}
+        <div
           style={{
-            marginTop: 6,
-            width: "100%",
-            padding: "5px",
-            background: simulateDegraded ? "#dc2626" : "#2563eb",
-            color: "#fff",
-            border: "none",
-            borderRadius: 6,
-            fontFamily: "monospace",
-            fontWeight: "bold",
+            display: "flex",
+            alignItems: "center",
+            gap: "5px",
             cursor: "pointer",
+            justifyContent: "space-between",
           }}
+          onClick={() => setExpanded(!expanded)}
         >
-          {simulateDegraded ? "RESTORE ALL COMMS" : "SIMULATE 15% PACKET LOSS"}
-        </button>
+          <h4 style={{ margin: "0px" }}>TORONTO SECTOR // WSS</h4>
+          {expanded ? "▼" : "▶"}
+        </div>
+        {expanded && (
+          <>
+            <div>
+              LINK:{" "}
+              <span
+                style={{
+                  color:
+                    hudSummary.connectionState === "CONNECTED"
+                      ? "#4ade80"
+                      : "#f87171",
+                }}
+              >
+                {hudSummary.connectionState}
+              </span>
+            </div>
+            <div>TOTAL TRACKS: {hudSummary.total}</div>
+            <div style={{ color: "#4ade80" }}>ACTIVE: {hudSummary.active}</div>
+            <div
+              style={{ color: hudSummary.stale > 0 ? "#f87171" : "#94a3b8" }}
+            >
+              STALE COMMS: {hudSummary.stale}
+            </div>
+            <div>FRAME AGE: {hudSummary.lastFrameAgeMs}ms</div>
+
+            {hudSummary.leadTrack && (
+              <div
+                style={{
+                  marginTop: 5,
+                  paddingTop: 5,
+                  borderTop: "1px solid rgba(148, 163, 184, 0.2)",
+                  fontSize: 12,
+                }}
+              >
+                <div>LEAD: {hudSummary.leadTrack.id}</div>
+                <div>
+                  POS: {hudSummary.leadTrack.lat.toFixed(4)},{" "}
+                  {hudSummary.leadTrack.lon.toFixed(4)}
+                </div>
+                <div>ALT: {hudSummary.leadTrack.alt}m</div>
+              </div>
+            )}
+
+            <button
+              onClick={handleToggleDegraded}
+              style={{
+                marginTop: 6,
+                width: "100%",
+                padding: "5px",
+                background: simulateDegraded ? "#dc2626" : "#2563eb",
+                color: "#fff",
+                border: "none",
+                borderRadius: 6,
+                fontFamily: "monospace",
+                fontWeight: "bold",
+                cursor: "pointer",
+              }}
+            >
+              {simulateDegraded
+                ? "RESTORE ALL COMMS"
+                : "SIMULATE 15% PACKET LOSS"}
+            </button>
+          </>
+        )}
       </div>
     </div>
   );

@@ -33,6 +33,7 @@ const INITIAL_TRACK: TelemetryPoint = {
 };
 
 const Drone = () => {
+  const [expanded, setExpanded] = useState(true);
   const mapContainerRef = useRef<HTMLDivElement>(null);
   const wsRef = useRef<WebSocket | null>(null);
   const liveTrackRef = useRef<TelemetryPoint>({ ...INITIAL_TRACK });
@@ -151,17 +152,35 @@ const Drone = () => {
           textAlign: "left",
         }}
       >
-        <h4 style={{ margin: "0 0 5px 0" }}>TRACK: {hudData.id}</h4>
-        <div>LON: {hudData.lon.toFixed(5)}</div>
-        <div>LAT: {hudData.lat.toFixed(5)}</div>
-        <div style={{ fontStyle: "italic", color: "#4ade80" }}>
-          {hudData.towards} - dragging the map will show it
+        <div
+          style={{
+            display: "flex",
+            alignItems: "center",
+            gap: "5px",
+            cursor: "pointer",
+            justifyContent: "space-between",
+          }}
+          onClick={() => setExpanded(!expanded)}
+        >
+          <h4 style={{ margin: "0px" }}>TRACK: {hudData.id}</h4>
+          {expanded ? "▼" : "▶"}
         </div>
-        <div>ALT: {hudData.alt}m</div>
-        <div>HEADING: {hudData.heading ?? 0}°</div>
-        <div style={{ marginTop: 8, color: isStale ? "#f87171" : "#4ade80" }}>
-          STATUS: {isStale ? "SIGNAL STALE" : "LIVE TELEMETRY"}
-        </div>
+        {expanded && (
+          <>
+            <div>LON: {hudData.lon.toFixed(5)}</div>
+            <div>LAT: {hudData.lat.toFixed(5)}</div>
+            <div style={{ fontStyle: "italic", color: "#4ade80" }}>
+              {hudData.towards} - dragging the map will show it
+            </div>
+            <div>ALT: {hudData.alt}m</div>
+            <div>HEADING: {hudData.heading ?? 0}°</div>
+            <div
+              style={{ marginTop: 8, color: isStale ? "#f87171" : "#4ade80" }}
+            >
+              STATUS: {isStale ? "SIGNAL STALE" : "LIVE TELEMETRY"}
+            </div>
+          </>
+        )}
       </div>
     </div>
   );
