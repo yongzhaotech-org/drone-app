@@ -399,7 +399,7 @@ const Drones = () => {
                   fontStyle: "italic",
                 }}
               >
-                Click any drone on map to inspect
+                Click any drone to inspect its geographical information
               </div>
             )}
 
