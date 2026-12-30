@@ -21,6 +21,7 @@ export default defineConfig({
       filename: 'remoteEntry.js',
       exposes: {
         './DronesApp': './src/components/drones',
+        './DroneApp': './src/components/drone'
       },
       shared: {
         react: {
