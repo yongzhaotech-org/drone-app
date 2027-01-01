@@ -1,4 +1,4 @@
-name: Deploy Tactical Map Remote
+name: Deploy Tactical Map - Remote
 on:
   push:
     branches: [ main ]
