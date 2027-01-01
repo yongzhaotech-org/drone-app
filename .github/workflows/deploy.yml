@@ -8,7 +8,7 @@ jobs:
     runs-on: self-hosted
     steps:
       - name: Pull, Build, and Restart
-        shell: powershell
+        shell: cmd
         run: |
           Set-Location "$env:USERPROFILE\apps\drone-app"
           git fetch origin main
