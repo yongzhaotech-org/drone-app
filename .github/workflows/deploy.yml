@@ -10,7 +10,7 @@ jobs:
       - name: Pull, Build, and Restart
         shell: powershell
         run: |
-          Set-Location "C:\Users\laoye\apps\drone-app"
+          Set-Location "/c/Users/laoye/apps/drone-app"
           git fetch origin main
           git reset --hard origin/main
           npm i
