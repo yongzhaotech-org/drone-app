@@ -1,4 +1,4 @@
-name: Deploy Tactical Map - Remote
+name: Deploy Tactical Map Remote
 on:
   push:
     branches: [ main ]
@@ -10,9 +10,9 @@ jobs:
       - name: Pull, Build, and Restart
         shell: cmd
         run: |
-          Set-Location "$env:USERPROFILE\apps\drone-app"
+          cd /d "%USERPROFILE%\apps\drone-app"
           git fetch origin main
           git reset --hard origin/main
-          npm i
-          npm run build
-          pm2 restart drone-app
+          call npm i
+          call npm run build
+          call pm2 restart drone-app
