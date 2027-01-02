@@ -17,8 +17,8 @@ const Home = () => (
     <h2>WebSocket Telemetry</h2>
     <p>
       The fleet simulator streams compact telemetry frames to the map over a
-      WebSocket connection at 20 updates per second. Map markers update with
-      each frame, while the status panel refreshes twice per second so you can
+      WebSocket connection at 50 updates per second (50 Hertz). Map markers update with
+      each frame, while the status panel refreshes twice per second (2 Hertz) so you can
       see connection health and how recently the last frame arrived.
     </p>
     <h2>Communications Resilience</h2>
